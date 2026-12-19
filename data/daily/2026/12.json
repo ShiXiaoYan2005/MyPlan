@@ -6,5 +6,26 @@
     "reflection": "",
     "createdAt": "2026-12-19T03:54:09.598Z",
     "updatedAt": "2026-12-19T12:51:16.658Z"
+  },
+  "2026-12-20": {
+    "date": "2026-12-20",
+    "tasks": [
+      {
+        "id": "c94e2c45-231d-4f45-8846-78496317e890",
+        "title": "机器学习学到31/130",
+        "parentTaskId": "a6ef8e80-4c5b-46e1-af11-c87c9b90471c",
+        "plan": "",
+        "actual": "",
+        "status": "未完成",
+        "createdAt": "2026-12-19T12:52:59.740Z",
+        "updatedAt": "2026-12-19T12:52:59.740Z",
+        "completedAt": null,
+        "completedOn": null
+      }
+    ],
+    "actual": "",
+    "reflection": "",
+    "createdAt": "2026-12-19T12:52:59.740Z",
+    "updatedAt": "2026-12-19T12:52:59.740Z"
   }
 }
