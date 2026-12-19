@@ -21,11 +21,23 @@
         "updatedAt": "2026-12-19T12:52:59.740Z",
         "completedAt": null,
         "completedOn": null
+      },
+      {
+        "id": "768f8f5d-1d19-4281-b21d-dc33589a4e1b",
+        "title": "python廖雪峰教程",
+        "parentTaskId": null,
+        "plan": "",
+        "actual": "",
+        "status": "未完成",
+        "createdAt": "2026-12-19T12:53:17.890Z",
+        "updatedAt": "2026-12-19T12:53:17.890Z",
+        "completedAt": null,
+        "completedOn": null
       }
     ],
     "actual": "",
     "reflection": "",
     "createdAt": "2026-12-19T12:52:59.740Z",
-    "updatedAt": "2026-12-19T12:52:59.740Z"
+    "updatedAt": "2026-12-19T12:53:17.890Z"
   }
 }
