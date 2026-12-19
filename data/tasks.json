@@ -31,5 +31,16 @@
     "createdAt": "2026-12-19T08:56:33.759Z",
     "updatedAt": "2026-12-19T08:56:33.759Z",
     "completedAt": null
+  },
+  {
+    "id": "2623d471-070f-4288-a577-3ca31c75d144",
+    "title": "尚硅谷上的numpy和pandas",
+    "priority": "高",
+    "status": "未开始",
+    "progress": null,
+    "description": "",
+    "createdAt": "2026-12-19T08:58:00.100Z",
+    "updatedAt": "2026-12-19T08:58:00.100Z",
+    "completedAt": null
   }
 ]
