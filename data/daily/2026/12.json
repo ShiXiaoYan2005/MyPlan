@@ -1,23 +1,10 @@
 {
   "2026-12-19": {
     "date": "2026-12-19",
-    "tasks": [
-      {
-        "id": "54fef4cb-e4b0-4f3d-b8b5-d10df303e321",
-        "title": "python看到下去",
-        "parentTaskId": null,
-        "plan": "",
-        "actual": "",
-        "status": "已完成",
-        "createdAt": "2026-12-19T03:54:09.598Z",
-        "updatedAt": "2026-12-19T03:54:36.595Z",
-        "completedAt": "2026-12-19T03:54:36.595Z",
-        "completedOn": "2026-12-19"
-      }
-    ],
+    "tasks": [],
     "actual": "",
     "reflection": "",
     "createdAt": "2026-12-19T03:54:09.598Z",
-    "updatedAt": "2026-12-19T03:54:36.595Z"
+    "updatedAt": "2026-12-19T08:34:33.929Z"
   }
 }
