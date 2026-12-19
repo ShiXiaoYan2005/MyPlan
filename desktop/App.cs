@@ -45,6 +45,11 @@ internal static class Program {
             try {
                 var profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MyBlogs", key);
                 var records = new Records(root,profile);
+                // A standalone EXE can restore missing site files without replacing an existing build.
+                string page = Path.Combine(root, "index.html");
+                string marker = Path.Combine(root, ".nojekyll");
+                if (!File.Exists(page)) Records.Write(page, Encoding.UTF8.GetString(Asset("index.html")));
+                if (!File.Exists(marker)) Records.Write(marker, "");
                 byte[] loader = Asset("WebView2Loader.dll");
                 string directory = Path.Combine(profile,"runtime",Digest(loader).Substring(0,16));
                 string path = Path.Combine(directory, "WebView2Loader.dll");

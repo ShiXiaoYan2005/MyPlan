@@ -40,7 +40,7 @@ $name = ([string][char]0x65E5) + [char]0x5E8F + '.exe'
 & $csc /nologo /codepage:65001 /optimize+ /target:winexe /platform:x64 "/out:$name" /win32icon:.local\logo.ico /win32manifest:desktop\app.manifest `
   /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll "/reference:$core" "/reference:$forms" `
   "/resource:$core,Microsoft.Web.WebView2.Core.dll" "/resource:$forms,Microsoft.Web.WebView2.WinForms.dll" "/resource:$native,WebView2Loader.dll" `
-  /resource:dist\index.html,index.html /resource:desktop\WebView2-LICENSE.txt,WebView2-LICENSE.txt /resource:desktop\WebView2-NOTICE.txt,WebView2-NOTICE.txt `
+  /resource:index.html,index.html /resource:desktop\WebView2-LICENSE.txt,WebView2-LICENSE.txt /resource:desktop\WebView2-NOTICE.txt,WebView2-NOTICE.txt `
   desktop\App.cs desktop\Records.cs desktop\GitSync.cs
 if ($LASTEXITCODE -ne 0) { throw 'Windows build failed' }
 Get-Item -LiteralPath $name | Select-Object Name,Length

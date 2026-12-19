@@ -28,8 +28,7 @@ export interface PendingSave {
 }
 
 export function localAddress(): boolean {
-  return location.protocol === 'file:' ||
-    (location.protocol === 'http:' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost'))
+  return location.protocol === 'file:'
 }
 
 export function monthFile(date: string): string {
@@ -332,6 +331,13 @@ async function publicFile<T>(path: string, fallback: T): Promise<T> {
   if (response.status === 404) return fallback
   if (!response.ok) throw new Error('无法读取公开的数据文件。')
   return response.json() as Promise<T>
+}
+
+export async function loadPublicHistory(): Promise<Operation[]> {
+  const response = await fetch('./data/' + logPath, { cache: 'no-store' })
+  if (response.status === 404) return []
+  if (!response.ok) throw new Error('无法读取操作日志，请稍后重试。')
+  return decodeHistory(await response.text())
 }
 
 export async function loadPublic(): Promise<PlannerData> {

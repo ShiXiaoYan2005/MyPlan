@@ -9,7 +9,6 @@ using System.Linq;
 internal sealed class SyncOptions {
     public string GitHub {get;set;}
     public string Gitee {get;set;}
-    public bool source {get;set;}
     public string mode {get {return String.IsNullOrEmpty(GitHub) && String.IsNullOrEmpty(Gitee) ? "local" : "push";}}
     public string Url(string name) {
         if (name == "GitHub") return GitHub;
@@ -25,13 +24,22 @@ internal class GitSync {
     private volatile SyncOptions options;
     private bool initialized;
     private static readonly string[] Providers = {"GitHub", "Gitee"};
-    private static readonly string[] Sources = {
-        ".gitignore", "package.json", "package-lock.json", "index.html", "tsconfig.json", "vite.config.ts",
-        "README.md", "src/after-save.ts", "src/App.vue", "src/desktop.ts", "src/GitSettings.vue",
-        "src/main.ts", "src/model.ts", "src/persistence.ts", "src/PlanRow.vue", "src/style.css", "src/sync.ts",
-        "desktop/Records.cs", "desktop/GitSync.cs", "desktop/App.cs", "desktop/build.ps1",
-        "desktop/WebView2-LICENSE.txt", "desktop/WebView2-NOTICE.txt", "desktop/app.manifest"
+    private static readonly HashSet<string> ProjectFiles = new HashSet<string>(StringComparer.Ordinal) {
+        "index.html", ".nojekyll", "日序.exe", ".gitignore", ".gitattributes", "package.json",
+        "package-lock.json", "tsconfig.json", "vite.config.ts", "README.md", "LICENSE", "LICENSE.md"
     };
+
+    // Use the same project boundary for new commits and for checking existing history before a push.
+    private static bool ProjectPath(string path) {
+        if (ProjectFiles.Contains(path)) return true;
+        if (path.StartsWith("data/", StringComparison.Ordinal)) return Records.ValidName(path.Substring(5));
+        if (!path.StartsWith("src/", StringComparison.Ordinal) && !path.StartsWith("desktop/", StringComparison.Ordinal))
+            return false;
+        if (path.Split('/').Any(part => part.StartsWith(".") || part == "node_modules" || part == "dist" ||
+            part == "bin" || part == "obj" || part == "coverage")) return false;
+        return !Regex.IsMatch(path, @"(^|/)(credentials|secrets?|id_rsa|id_ed25519)(\.|$)|\.local\.", RegexOptions.IgnoreCase)
+            && Regex.IsMatch(path, @"\.(vue|html|ts|tsx|js|jsx|mjs|cjs|css|scss|less|cs|csproj|sln|ps1|manifest|json|md|txt|svg|png|ico|webp|jpg|woff2?)\z", RegexOptions.IgnoreCase);
+    }
 
     public GitSync(Records records) {
         store = records;
@@ -160,17 +168,19 @@ internal class GitSync {
 
     private string Commit(string label) {
         Prepare();
-        var files = new List<string>(store.DataFiles());
-        if (options.source) foreach (string name in Sources) {
-            string file = Path.Combine(store.Root, name);
-            Records.RejectLink(Path.GetDirectoryName(file));
-            Records.RejectLink(file);
-            if (File.Exists(file)) files.Add(name);
+        var files = Run("ls-files -z --cached --others --exclude-standard").Split('\0')
+            .Where(ProjectPath).Distinct(StringComparer.Ordinal).ToArray();
+        foreach (string name in files) {
+            string path = store.Root;
+            foreach (string part in name.Split('/')) {
+                path = Path.Combine(path,part);
+                Records.RejectLink(path);
+            }
         }
-        if (files.Count == 0) throw new IOException("还没有可提交的记录。");
-        string paths = String.Join(" ", files);
+        if (files.Length == 0) throw new IOException("还没有可提交的文件。");
+        string paths = String.Join(" ", files.Select(file => "\":(literal)" + file + "\""));
         if (paths.Length > 28000) throw new IOException("待提交文件过多，请检查数据目录。");
-        Run("add -- " + paths);
+        Run("add -A -- " + paths);
         if (Run("diff --cached --name-only -- " + paths) != "") {
             if (!Regex.IsMatch(label ?? "", @"\A[\u4E00-\u9FFF ·]{1,32}\z")) label = "更新记录";
             Run("commit --only -m \"日序 · " + label + "\" -- " + paths);
@@ -188,7 +198,7 @@ internal class GitSync {
         string head = Run("rev-parse --verify refs/heads/main");
         if (!Regex.IsMatch(head, @"\A[0-9a-f]{40,64}\z")) throw new IOException("main 没有有效提交。");
         var paths = Lines(Run("log -m " + head + " --format= --name-only --no-renames"));
-        if (paths.Any(path => !(path.StartsWith("data/") && Records.ValidName(path.Substring(5))) && !Sources.Contains(path)))
+        if (paths.Any(path => !ProjectPath(path)))
             throw new IOException("提交历史包含日序以外的文件，已暂停推送。");
         Run("ls-remote --heads " + alias + " refs/heads/main", true, login);
         if (snapshot != options) throw new IOException("设置已变更，本次推送取消。");

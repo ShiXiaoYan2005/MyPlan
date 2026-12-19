@@ -6,7 +6,7 @@ import { desktop } from './desktop'
 import { git, initializeGit, trackSave } from './sync'
 import { afterSave } from './after-save'
 import {
-  directoryPermission, loadPublic, localAddress, monthFile, pickDataDirectory, PlannerFolder,
+  directoryPermission, loadPublic, loadPublicHistory, localAddress, monthFile, pickDataDirectory, PlannerFolder,
   rememberDirectory, rememberedDirectory, requestDirectoryPermission,
   type DataDirectory, type LogChange, type Operation, type PendingSave,
 } from './persistence'
@@ -35,6 +35,8 @@ const data = ref(emptyData())
 const view = ref<View>('daily')
 const selectedDate = ref(dateKey())
 const logs = ref<Operation[]>([])
+const historyLoading = ref(false)
+const historyError = ref('')
 const pending = ref<PendingSave[]>([])
 const drafts = ref<Record<string, string>>({})
 const logLimit = ref(40)
@@ -50,11 +52,10 @@ const lastSaved = ref('')
 const planEdit = ref<{ day: string; task: PlanTask } | null>(null)
 const projectDraft = ref<ProjectTask | null>(null)
 const memoDraft = ref<Memo | null>(null)
-const local = !!desktop || localAddress()
+const local = !!desktop || localAddress() || import.meta.env.DEV
 const delayed = new Map<string, { timer: number; apply: () => void }>()
 
 const canEdit = computed(() => local && !loading.value && !choosing.value)
-const activeTabs = computed(() => local ? tabs : tabs.filter(tab => tab.key !== 'logs'))
 const selectedDay = computed(() => data.value.months[selectedDate.value.slice(0, 7)]?.[selectedDate.value])
 const dailyTasks = computed(() => selectedDay.value?.tasks ?? [])
 const done = computed(() => dailyTasks.value.filter(task => statusOn(task, selectedDate.value) === '已完成').length)
@@ -209,6 +210,19 @@ function openMemos(day: string) {
 function navigate(target: View) {
   flushEdits()
   view.value = target
+  if (target === 'logs' && !local && !historyLoading.value) void readHistory()
+}
+
+async function readHistory() {
+  historyLoading.value = true
+  historyError.value = ''
+  try {
+    logs.value = await loadPublicHistory()
+  } catch (error) {
+    historyError.value = error instanceof Error ? error.message : '无法读取操作日志。'
+  } finally {
+    historyLoading.value = false
+  }
 }
 
 async function initialize() {
@@ -557,7 +571,7 @@ function removeMemo() {
         <span>日序</span>
       </a>
       <nav aria-label="工作台">
-        <button v-for="tab in activeTabs" :key="tab.key" type="button" :disabled="tab.key === 'settings' && loading" :aria-current="view === tab.key ? 'page' : undefined" @click="navigate(tab.key)">{{ tab.label }}</button>
+        <button v-for="tab in tabs" :key="tab.key" type="button" :disabled="tab.key === 'settings' && loading" :aria-current="view === tab.key ? 'page' : undefined" @click="navigate(tab.key)">{{ tab.label }}</button>
       </nav>
     </div>
   </header>
@@ -736,7 +750,9 @@ function removeMemo() {
       <div class="section-row page-heading">
         <div><p class="muted">共 {{ logs.length }} 条</p><h1>操作日志</h1></div>
       </div>
-      <p v-if="!logs.length" class="empty-note">操作成功写入本地后，会显示在这里。</p>
+      <p v-if="historyLoading" class="empty-note" role="status">正在读取操作日志…</p>
+      <p v-else-if="historyError" class="alert" role="alert">{{ historyError }} <button type="button" class="quiet-button" @click="readHistory">重试</button></p>
+      <p v-else-if="!logs.length" class="empty-note">暂无操作记录。</p>
       <ol class="logs-list">
         <li v-for="entry in latestLogs" :key="entry.id">
           <details>

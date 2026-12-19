@@ -69,11 +69,6 @@ internal sealed class Records {
         keys.Sort(StringComparer.Ordinal);
         return keys.ToArray();
     }
-    public IEnumerable<string> DataFiles() {
-        foreach (var name in new[] {"tasks.json", "memos.json", "index.json", History})
-            if (File.Exists(Resolve(name))) yield return "data/" + name;
-        foreach (var key in Months()) yield return "data/daily/" + key.Replace('-', '/') + ".json";
-    }
     public static void Write(string path, string content) {
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";

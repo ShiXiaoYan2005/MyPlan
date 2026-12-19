@@ -3,9 +3,9 @@ import { desktop } from './desktop'
 
 export const providers = ['GitHub', 'Gitee'] as const
 export type Provider = typeof providers[number]
-export type SyncConfig = { GitHub: string, Gitee: string, source: boolean }
+export type SyncConfig = { GitHub: string, Gitee: string }
 export const git = reactive({
-  mode: 'local' as 'local' | 'push', GitHub: '', Gitee: '', source: false,
+  mode: 'local' as 'local' | 'push', GitHub: '', Gitee: '',
   status: '正在检查 Git…', error: '', committing: false, pushing: false, configuring: false,
   results: { GitHub: '', Gitee: '' }, last: '',
 })
@@ -92,6 +92,6 @@ export async function configure(config: SyncConfig) {
     git.error = ''
     git.results = { GitHub: '', Gitee: '' }
     git.status = '本地 Git 已开启'
-    if (git.mode === 'push' || saved.source) await trackSave('同步本地记录', true)
+    if (git.mode === 'push') await trackSave('同步本地记录', true)
   } finally { git.configuring = false }
 }

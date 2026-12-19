@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --noEmit && vite build",
+    "build": "vue-tsc --noEmit && vite build && node -e \"require('node:fs').copyFileSync('dist/index.html','index.html')\"",
     "desktop": "npm run build && pwsh.exe -NoProfile -File desktop/build.ps1"
   },
   "dependencies": {
