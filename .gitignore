@@ -1,0 +1,14 @@
+node_modules/
+.local/
+*.local.bat
+*.local.cmd
+*.exe
+dist/
+data/.myblogs-pending.json
+data/**/*.tmp
+data/*.tmp
+.env
+.env.*
+*.pem
+*.key
+*.pfx
